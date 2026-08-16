@@ -1,29 +1,44 @@
 # AGENTS.md
 
-## このゲームの核
+## Game philosophy
 
-プレイヤーが 2 本の漸化式を編集し、その整数座標の軌道で必須マスを通って Goal を目指すパズル。現在は「式を書く → Run → 軌道と失敗理由を見る → 書き換える」という試行ループの面白さを最速で検証する MVP。
+- Recurrence relation itself is the program. 盤面固有処理ではなく、単一の離散時間系を設計して解く。
+- `if`、三項、比較、boolean、switch相当などの条件分岐を式へ導入しない。
+- Multiple valid solutions are expected. generator式は唯一解ではなく到達可能性を示すwitness。
+- First Goal hit determines the result. 複数Goalを順番に踏むゲームではない。
+- 将来はreached Goalに応じて次stageが分岐しうるが、現在stage graphは未実装。
+
+## Content workflow
+
+`generate → inspect → human approve → integrate`
+
+自動生成candidateを無検証でproductionへ入れない。curatorで実際にPlay/Testし、人間が面白さを承認したJSONだけを静的stage definitionへ手作業で統合する。
 
 ## 技術構成
 
-Vite + TypeScript + Vanilla HTML/CSS/TypeScript。UI フレームワーク、Canvas、サーバーは使わない。盤面は CSS Grid。依存関係は Vite と TypeScript の開発依存だけに保つ。
+Vite + TypeScript + Vanilla HTML/CSS/TypeScript。盤面はCSS Grid。UI framework、Canvas、backend、ゲームエンジンは使わない。依存はViteとTypeScriptのみ。
 
 ## 主要ファイル
 
-- `src/main.ts`: 固定ステージ、ゲーム状態、進行、DOM 描画。アニメーション速度は `ANIMATION_DELAY_MS`。
-- `src/expression.ts`: `x` / `y` / `n` / 整数 / `+ - * % ()` だけを扱う式パーサと評価器。`eval` / `new Function` は使わない。
-- `src/style.css`: CSS Grid 盤面とゲーム UI。
-- `README.md`: 起動方法、仕様、操作方法。
+- `src/stage.ts`: production / generator共通schema。generator metadataはruntimeでoptional。
+- `src/simulation.ts`: gameplayとsolverが共有するfirst-goal-hit simulation。
+- `src/stages.ts`: 承認済みproduction stageの静的定義。
+- `src/generator.ts`: seeded candidate生成、小さな式template catalog、bounded solution sampling、難度metadata。
+- `src/main.ts`: 4×4 multi-goal gameplayと`?mode=generator` curator。
+- `src/expression.ts`: `x y n`、整数、`+ - * % ()`だけを扱う安全なparser。
+- `scripts/validate-generator.ts`: generator invariantsのdeterministic validation。
+- `docs/stage-generation.md`: 生成・難度・承認workflowの詳細。
 
 ## 守るべき設計方針
 
-- アイデア検証を優先し、必要性が分かるまで抽象化や依存を増やさない。
-- ステージ追加より先に、現在の 1 面で試行ループが楽しいか確認する。
-- 式評価の許可構文を暗黙に広げない。追加時はパーサ側で明示する。
-- Run の多重実行と、Reset 後に古い非同期処理が盤面を更新する競合を防ぐ。
-- 変更後は `npm run typecheck` と `npm run build` を通す。
+- アイデア検証と人間の選定速度を優先し、不要な抽象化・依存・serviceを増やさない。
+- Goal難度はwitnessではなく、探索済み既知解の最小tierで評価する。
+- solution countを「全解数」と呼ばず、必ずknown solutionsとして扱う。
+- requiredはstage-wide。複数witnessの共通通過セル以外へ無理に置かない。
+- `observedCycleLength`はbounded位置列の観測値で、数学的周期と断定しない。
+- Run多重実行とReset後の古い非同期更新を防ぐ。
+- 変更後は `npm run typecheck`、`npm run build`、`npm run validate:generator` を通す。
 
 ## 現在未実装
 
-複数ステージ、ステージ選択、スコア／最短手数／式複雑度評価、条件分岐、敵、動く障害物、セーブ、オンライン機能、サーバー、アカウント、モバイル最適化、大規模テスト環境。
-
+条件分岐式、production複数stage、stage graph / 遷移、スコア、完全全解探索、AI生成、backend、database、account、cloud保存、自動production昇格、厳密な周期解析、ストーリー、モバイル最適化。

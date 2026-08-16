@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
+    "validate:generator": "tsc -p tsconfig.validation.json && node .validation-dist/scripts/validate-generator.js",
     "preview": "vite preview"
   },
   "devDependencies": {

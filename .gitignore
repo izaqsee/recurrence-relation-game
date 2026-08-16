@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.validation-dist/
 .vite/
 *.local
 *.log
@@ -7,4 +8,3 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
-

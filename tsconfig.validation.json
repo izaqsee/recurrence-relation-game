@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": false,
+    "outDir": ".validation-dist",
+    "rootDir": ".",
+    "allowImportingTsExtensions": false,
+    "isolatedModules": false
+  },
+  "include": [
+    "src/expression.ts",
+    "src/stage.ts",
+    "src/simulation.ts",
+    "src/generator.ts",
+    "scripts/validate-generator.ts"
+  ]
+}
+
